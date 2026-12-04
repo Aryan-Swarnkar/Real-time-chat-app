@@ -21,11 +21,21 @@ def handle_client(conn, addr):
   while connected:
     msg_length = conn.recv(HEADER).decode(FORMAT)
     msg_length = int(msg_length)
-    msg = conn.recv(msg_length).decode(FORMAT)
-    print(f"[{addr}] {msg}")
+
+    if msg_length:
+      
+      msg = conn.recv(msg_length).decode(FORMAT)
+  
+      if msg == DISCONNECT_MSG:
+        connected = False
+      
+      print(f"[{addr}] {msg}")
+      conn.send("Msg received".encode(FORMAT))
+  conn.close()
 
 def start():
   server.listen()
+  print(f"[LISTENING] Server is listening on {SERVER}")
   while True:
     conn, addr = server.accept()
     thread = threading.Thread(target = handle_client, args = (conn, addr))
@@ -35,7 +45,7 @@ def start():
 print("[STARTING] server is starting ...")
 start()
 
-
+# you can replace the ip (SERVER) with your public ip addr and it will work from any device , you may need to deactivate the forewalls from your and the users' device.
 
 
 

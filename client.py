@@ -1,0 +1,36 @@
+import socket
+import threading
+
+DISCONNECT_MSG = "!DISCONNECTED"
+
+HEADER = 64
+PORT = 5050
+FORMAT = 'utf-8'
+SERVER = "192.168.1.26"
+ADDR = (SERVER, PORT)
+
+client = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+
+client.connect(ADDR)
+
+def send(msg):
+  message = msg.encode(FORMAT)
+  msg_length = len(msg)
+  send_length = str(msg_length).encode(FORMAT)
+
+  send_length += b' ' * (HEADER - len(send_length))
+  client.send(send_length)
+  client.send(message)
+
+  print(client.recv(2048).decode(FORMAT))
+
+send("Hello World!")
+input()
+send("Hello Tim!")
+input()
+send("Hello everyone!")
+input()
+send(DISCONNECT_MSG)
+
+
+
